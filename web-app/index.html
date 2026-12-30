@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1E1E2E">
-<title>MacroPad Web</title>
+<title>MacroPad</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23181825'/><g fill='%2389B4FA'><rect x='6' y='6' width='8' height='8' rx='2'/><rect x='18' y='6' width='8' height='8' rx='2'/><rect x='6' y='18' width='8' height='8' rx='2'/></g><circle cx='22' cy='22' r='4' fill='%23CDD6F4'/></svg>">
 <style>
 :root{color-scheme:dark;--bg:#1E1E2E;--panel:#181825;--key:#313244;--knob:#45475A;--text:#CDD6F4;--dim:#A6ADC8;--blue:#89B4FA;--red:#F38BA8;--green:#A6E3A1;--yellow:#F9E2AF}
@@ -13,78 +13,52 @@
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif;display:grid;grid-template-columns:230px minmax(0,1fr)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;border-radius:8px;background:var(--key);padding:9px 14px;cursor:pointer}
-button:hover{filter:brightness(1.15)}
+button:hover:enabled{filter:brightness(1.15)}
+button:disabled{opacity:.45;cursor:not-allowed}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .primary{background:var(--blue);color:var(--bg);font-weight:700}
 .danger{background:#45273A;color:var(--red)}
-input,select,textarea{width:100%;background:var(--key);border:1px solid transparent;border-radius:8px;padding:9px}
-input[type=checkbox]{width:auto}
+select,textarea{width:100%;background:var(--key);border:1px solid transparent;border-radius:8px;padding:9px}
 aside{background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:8px}
 h1{font-size:20px;margin:0 0 8px}
-#pages{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
-#pages button{text-align:left;background:transparent;overflow-wrap:anywhere}
-#pages button[aria-current=true]{background:var(--knob);font-weight:600}
 .push{margin-top:auto}
 main{padding:20px 24px;display:flex;flex-direction:column;gap:16px}
 .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.bar .grow{flex:1;min-width:180px}
+.grow{flex:1;min-width:0}
 #status::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:8px}
 #status.on::before{background:var(--green)}
 .msg{background:#3a3524;color:var(--yellow);border-radius:8px;padding:10px 14px}
 label{display:block;font-size:13px;color:var(--dim)}
-label>input:not([type=checkbox]),label>select,label>textarea{margin-top:4px;font-size:15px;color:var(--text)}
-#name{font-size:22px;font-weight:600}
+label>select,label>textarea{margin-top:4px;font-size:15px;color:var(--text)}
 #deck{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:stretch}
 .box{background:var(--panel);border-radius:10px;padding:18px}
-#keys{display:grid;gap:12px;grid-template-columns:repeat(var(--cols),minmax(0,112px))}
-.pad{height:104px;padding:8px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;min-width:0}
-.pad b{font-size:17px}
-.pad span{font-size:12px;line-height:1.25;color:var(--dim);width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}
-.pad.off span{color:var(--yellow)}
+#keys{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,112px))}
+.pad{height:104px;padding:8px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;min-width:0;border:1px solid transparent}
+.pad b{font-size:22px;line-height:1.15;overflow-wrap:anywhere}
+.pad span{font-size:12px;color:var(--dim)}
+.pad.changed{border-color:var(--yellow)}
 .pad.hit{background:var(--blue);color:var(--bg)}
 .pad.hit span{color:var(--bg)}
-.pad.page{border:1px dashed var(--blue)}
-#side{display:flex;flex-direction:column;gap:12px;width:270px}
-.enc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.enc .pad{background:var(--knob)}
-#oled{background:#000;border-radius:8px;border:4px solid var(--key);aspect-ratio:2;padding:8px;font-family:ui-monospace,monospace;display:flex;flex-direction:column;color:#fff;font-size:13px}
-#oled .top{display:flex;justify-content:space-between}
-#oled .mid{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line;font-size:20px;overflow:hidden}
-#oled.note .top{visibility:hidden}
-#oled.note .mid{font-size:14px}
-dialog{background:var(--bg);color:var(--text);border:1px solid var(--knob);border-radius:12px;width:min(460px,94vw);padding:20px}
-dialog::backdrop{background:#0009}
-dialog .bar .grow{min-width:0}
-form{display:flex;flex-direction:column;gap:14px}
-h2{font-size:18px;margin:0}
-#hint{margin:0;font-size:13px;color:var(--dim)}
-#log{margin:0;padding:0;list-style:none;font-size:13px;color:var(--dim);font-family:ui-monospace,monospace}
-#log li{overflow-wrap:anywhere}
-body.numpad .pages-only,body:not(.numpad) .numpad-only{display:none!important}
-#numTools{display:flex;flex-direction:column;gap:12px;width:270px}
-#numTools textarea{resize:vertical}
-.numpad .pad b{font-size:22px;color:var(--text);overflow-wrap:anywhere;line-height:1.15}
-.numpad .pad.hit b{color:var(--bg)}
+#tools{display:flex;flex-direction:column;gap:12px;width:270px}
+#tools textarea{resize:vertical}
+#state{margin:0;font-size:13px;color:var(--dim)}
+#state.dirty{color:var(--yellow)}
 .mods{display:flex;gap:16px;flex-wrap:wrap;border:0;margin:0;padding:0}
 .mods legend{font-size:13px;color:var(--dim);padding:0;margin-bottom:4px}
 .mods label{font-size:15px;color:var(--text)}
-#side{display:flex}
-@media(max-width:760px){body{grid-template-columns:1fr}.push{margin-top:0}#side{width:100%}}
+dialog{background:var(--bg);color:var(--text);border:1px solid var(--knob);border-radius:12px;width:min(460px,94vw);padding:20px}
+dialog::backdrop{background:#0009}
+form{display:flex;flex-direction:column;gap:14px}
+h2{font-size:18px;margin:0}
+#log{margin:0;padding:0;list-style:none;font-size:13px;color:var(--dim);font-family:ui-monospace,monospace}
+#log li{overflow-wrap:anywhere}
+@media(max-width:760px){body{grid-template-columns:1fr}main{padding:16px}.push{margin-top:0}#tools{width:100%}}
 </style>
 </head>
 <body>
 <aside>
   <h1>MacroPad</h1>
-  <nav id="pages" class="pages-only" aria-label="Pages"></nav>
-  <button id="addPage" class="pages-only">+ Ajouter une page</button>
-  <button id="delPage" class="danger pages-only">Supprimer cette page</button>
-  <label class="push">Modèle du pad
-    <select id="profile">
-      <option value="TenKeyScreen">10 touches + écran</option>
-      <option value="TwelveKeyNoScreen">12 touches</option>
-    </select>
-  </label>
-  <button id="import">Importer config.json</button>
+  <button id="import" class="push">Importer config.json</button>
   <button id="export">Exporter config.json</button>
   <input id="file" type="file" accept=".json,application/json" hidden>
 </aside>
@@ -92,43 +66,20 @@ body.numpad .pages-only,body:not(.numpad) .numpad-only{display:none!important}
   <div class="bar">
     <span id="status" class="grow" role="status">Pad non connecté</span>
     <button id="connect" class="primary">Connecter le pad</button>
+    <button id="disconnect" hidden>Déconnecter le pad</button>
   </div>
   <div id="msg" class="msg" role="alert" hidden></div>
-  <label class="pages-only">Nom de la page<input id="name" maxlength="40"></label>
   <div id="deck">
     <div class="box"><div id="keys"></div></div>
-    <div class="box pages-only" id="side">
-      <div id="oled" aria-label="Aperçu de l'écran du pad"><div class="top"><span id="clock"></span><span id="count"></span></div><div class="mid" id="mid"></div></div>
-      <div class="enc" id="encs"></div>
-    </div>
-    <div class="box numpad-only" id="numTools">
-      <button id="preset" class="primary">Remplir en pavé numérique</button>
-      <button id="rotate">Pivoter l'affichage</button>
+    <div class="box" id="tools">
+      <button id="save" class="primary">Enregistrer</button>
+      <p id="state" role="status"></p>
       <button id="clearKeys" class="danger">Tout effacer</button>
       <label>Zone d'essai<textarea id="try" rows="3" placeholder="Cliquez ici puis tapez sur le pad"></textarea></label>
     </div>
   </div>
   <section class="box" aria-label="Journal"><ul id="log"><li>Aucun événement pour l'instant.</li></ul></section>
 </main>
-
-<dialog id="dlg">
-  <form id="form">
-    <h2 id="dlgTitle"></h2>
-    <label>Action<select id="type"></select></label>
-    <label id="fTarget"><span id="targetLabel"></span><input id="target" autocomplete="off" spellcheck="false"></label>
-    <label id="fPage">Page<select id="pageSel"></select></label>
-    <label id="fMethod">Méthode HTTP<select id="method"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select></label>
-    <label id="fBody">Corps JSON (facultatif)<textarea id="body" rows="3" spellcheck="false"></textarea></label>
-    <p id="hint"></p>
-    <label id="fNotif"><input id="notif" type="checkbox"> Afficher une notification sur l'écran du pad</label>
-    <div class="bar">
-      <button type="button" id="test">Tester</button>
-      <span class="grow"></span>
-      <button type="button" id="cancel">Annuler</button>
-      <button class="primary">Enregistrer</button>
-    </div>
-  </form>
-</dialog>
 
 <dialog id="kdlg">
   <form id="kform">
@@ -141,69 +92,20 @@ body.numpad .pages-only,body:not(.numpad) .numpad-only{display:none!important}
       <label><input type="checkbox" data-mod="4"> Alt</label>
       <label><input type="checkbox" data-mod="8"> Recherche / Win</label>
     </fieldset>
-    <div class="bar"><span class="grow"></span><button type="button" id="kCancel">Annuler</button><button class="primary">Enregistrer dans le pad</button></div>
+    <div class="bar"><span class="grow"></span><button type="button" id="kCancel">Annuler</button><button class="primary">Valider</button></div>
   </form>
 </dialog>
 
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
+const option = (v, t) => new Option(t, v);
 
-/* ---------- Protocole (identique au firmware et à PadService.cs) ---------- */
+/* ---------- Protocole (identique au firmware 12 touches) ---------- */
 // L'usage page 0xFFC0 est celle de RawHID dans la bibliothèque HID-Project.
 const FILTER = { vendorId: 0x2341, productId: 0x8036, usagePage: 0xFFC0 };
-const CMD_PAGE = 1, CMD_TIME = 2, CMD_NOTE = 3, CMD_SET_KEYMAP = 0x10, CMD_GET_KEYMAP = 0x11, REPLY_KEYMAP = 0xA5;
-const DEBOUNCE_MS = 150;
-// Le firmware ne garde qu'un rapport en attente et redessine l'écran entre deux :
-// on espace les envois pour ne pas en perdre.
-const WRITE_GAP_MS = 60;
-
-/* ---------- Actions ---------- */
-const BUTTON_TYPES = {
-  'url': { label: 'Ouvrir une URL', target: 'Adresse', hint: 'Exemple : https://github.com' },
-  'http': { label: 'Requête HTTP', target: 'Adresse', http: true, hint: 'La réponse n\'est lisible que si le serveur autorise cette page (CORS).' },
-  'switch-page': { label: 'Changer de page', page: true },
-};
-const ENCODER_TYPES = {
-  'web-page-cycle': { label: 'Parcourir les pages' },
-  'web-http': { label: 'Requête HTTP', target: 'Adresse', http: true, hint: '{delta} est remplacé par le nombre de crans : positif dans un sens, négatif dans l\'autre.' },
-};
-
-/* ---------- Configuration ---------- */
-const STORE = 'macropad-config';
-const defaults = () => ({ profile: 'TenKeyScreen', pageSwitchBit: 9, pages: [{ name: 'Default', appMatchers: [], bindings: {}, encoders: {} }] });
-
-// L'app Windows écrit en PascalCase et lit sans tenir compte de la casse.
-const lowerKeys = o => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k[0].toLowerCase() + k.slice(1), v]));
-const mapValues = (o, f) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v && typeof v === 'object').map(([k, v]) => [k, f(v)]));
-
-function normalize(raw) {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('format inattendu');
-  const c = lowerKeys(raw);
-  // Les identifiants Discord ne servent pas ici : on ne les stocke pas dans le navigateur.
-  delete c.discordClientId; delete c.discordClientSecret;
-  if (!Array.isArray(c.pages) || !c.pages.length) {
-    if (!c.bindings) throw new Error('aucune page trouvée');
-    c.pages = [{ name: 'Default', bindings: c.bindings }];
-  }
-  delete c.bindings;
-  c.pages = c.pages.map(p => {
-    p = lowerKeys(p);
-    return { ...p, name: String(p.name || 'Page'), appMatchers: p.appMatchers || [], bindings: mapValues(p.bindings, lowerKeys), encoders: mapValues(p.encoders, lowerKeys) };
-  });
-  if (c.profile !== 'TwelveKeyNoScreen') c.profile = 'TenKeyScreen';
-  if (c.profile === 'TenKeyScreen') c.pageSwitchBit = 9;
-  return c;
-}
-
-let cfg = defaults(), cur = 0;
-try { const s = localStorage.getItem(STORE); if (s) cfg = normalize(JSON.parse(s)); } catch (e) { console.warn(e); }
-const page = () => cfg.pages[cur];
-const hasScreen = () => cfg.profile === 'TenKeyScreen';
-function save() {
-  try { localStorage.setItem(STORE, JSON.stringify(cfg)); }
-  catch { say('Le navigateur refuse d\'enregistrer la configuration. Exportez-la pour ne pas la perdre.'); }
-}
+const CMD_SET_KEYMAP = 0x10, CMD_GET_KEYMAP = 0x11, REPLY_KEYMAP = 0xA5;
+const KEYS = 12;
 
 /* ---------- Messages ---------- */
 function say(text) { $('msg').textContent = text; $('msg').hidden = !text; }
@@ -214,195 +116,7 @@ function log(text) {
   $('log').replaceChildren(...logs.map(t => Object.assign(document.createElement('li'), { textContent: t })));
 }
 
-/* ---------- Écriture vers l'écran ---------- */
-let device = null;
-const pending = new Map(); // un seul rapport en attente par commande : le plus récent gagne
-let writing = false;
-const ascii = t => [...t.normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\x20-\x7e]/g, '?')].slice(0, 20).map(c => c.charCodeAt(0));
-
-async function send(cmd, bytes) {
-  if (!device || (cmd < CMD_SET_KEYMAP && !hasScreen())) return;
-  const r = new Uint8Array(64); r[0] = cmd; r.set(bytes, 1);
-  pending.delete(cmd); pending.set(cmd, r);
-  if (writing) return;
-  writing = true;
-  try {
-    while (pending.size && device) {
-      const [k, rep] = pending.entries().next().value;
-      pending.delete(k);
-      await device.sendReport(0, rep);
-      await new Promise(ok => setTimeout(ok, WRITE_GAP_MS));
-    }
-  } catch (e) { log('Écriture vers le pad échouée : ' + e.message); pending.clear(); }
-  finally { writing = false; }
-}
-function sendPage() { const n = ascii(page().name); send(CMD_PAGE, [cur + 1, cfg.pages.length, n.length, ...n]); }
-function sendTime() { const d = new Date(); send(CMD_TIME, [d.getHours(), d.getMinutes()]); }
-
-let noteTimer;
-function notify(text) {
-  const n = ascii(text); send(CMD_NOTE, [n.length, ...n]);
-  $('oled').classList.add('note');
-  $('mid').textContent = String.fromCharCode(...n).replace(/\s*:\s*/, '\n');
-  clearTimeout(noteTimer); noteTimer = setTimeout(drawOled, 2000);
-}
-function drawOled() {
-  $('oled').classList.remove('note');
-  $('clock').textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-  $('count').textContent = `${cur + 1}/${cfg.pages.length}`;
-  $('mid').textContent = page().name;
-}
-(function tick() { sendTime(); if (!$('oled').classList.contains('note')) drawOled(); setTimeout(tick, 60000 - Date.now() % 60000 + 50); })();
-
-/* ---------- Exécution ---------- */
-function goPage(i) {
-  cur = (i + cfg.pages.length) % cfg.pages.length;
-  render(); sendPage();
-}
-
-async function http(url, method, body) {
-  // Sans corps, GET et POST partent même vers un serveur sans CORS (la réponse est alors masquée).
-  const simple = !body && /^(GET|POST)$/.test(method);
-  try {
-    const r = await fetch(url, { method, mode: simple ? 'no-cors' : 'cors', ...(body ? { body, headers: { 'Content-Type': 'application/json' } } : {}) });
-    log(`${method} ${url} → ${r.type === 'opaque' ? 'envoyée' : 'HTTP ' + r.status}`);
-  } catch (e) { log(`${method} ${url} → échec (${e.message})`); }
-}
-
-function run(b, delta) {
-  const note = t => { if (b.padNotifications !== false) notify(t); };
-  const method = (b.method || 'GET').toUpperCase();
-  switch (b.type) {
-    case 'url': {
-      let u; try { u = new URL(b.target); } catch { return log('URL invalide : ' + b.target); }
-      if (!/^(https?|mailto):$/.test(u.protocol)) return log('Type d\'adresse refusé : ' + u.protocol);
-      const w = window.open(u.href, '_blank');
-      if (!w) { say('Chrome a bloqué l\'ouverture. Autorisez les pop-ups pour ce site (icône à gauche de l\'adresse → Paramètres du site → Pop-ups et redirections), puis réessayez.'); return log('Pop-up bloqué : ' + u.host); }
-      try { w.opener = null; } catch {}
-      log('Ouverture : ' + u.href); return note('Ouverture : ' + (u.host || 'mail'));
-    }
-    case 'http': return void http(b.target, method, b.body);
-    case 'web-http': return void http(b.target.replaceAll('{delta}', delta), method, b.body && b.body.replaceAll('{delta}', delta));
-    case 'switch-page': {
-      const i = b.target ? cfg.pages.findIndex(p => p.name.toLowerCase() === b.target.toLowerCase()) : cur + 1;
-      if (i < 0) return log('Page introuvable : ' + b.target);
-      goPage(i); return note('Page : ' + page().name);
-    }
-    case 'web-page-cycle': goPage(cur + Math.sign(delta)); return note('Page : ' + page().name);
-    default: log(`« ${b.type} » n'est disponible que dans l'app Windows`);
-  }
-}
-
-/* ---------- Lecture du pad ---------- */
-let lastMask = 0; const lastHit = {};
-function onReport({ data }) {
-  if (data.byteLength < 4) return;
-  if (data.byteLength >= 54 && data.getUint8(4) === REPLY_KEYMAP && data.getUint8(5) === 12) onKeymap(data);
-  const mask = data.getUint16(0, true), changed = mask ^ lastMask;
-  lastMask = mask;
-  for (let bit = 0; bit < 12; bit++) {
-    if (!(changed >> bit & 1)) continue;
-    const down = mask >> bit & 1;
-    document.querySelector(`[data-bit="${bit}"]`)?.classList.toggle('hit', !!down);
-    if (!down || !hasScreen()) continue; // le 12 touches tape lui-même
-    const now = performance.now();
-    if (now - (lastHit[bit] ?? -1e9) < DEBOUNCE_MS) continue;
-    lastHit[bit] = now;
-    if (bit === cfg.pageSwitchBit) { run({ type: 'switch-page', padNotifications: cfg.notification?.PageSwitchNotification ?? cfg.notification?.pageSwitchNotification }); continue; }
-    const b = page().bindings[bit];
-    b ? run(b) : log(`Touche ${bit + 1} : aucune action`);
-  }
-  if (hasScreen()) for (const n of [1, 2]) {
-    const d = data.getInt8(n + 1); if (!d) continue;
-    const el = document.querySelector(`[data-enc="${n}"]`);
-    if (el) { el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 120); }
-    const b = page().encoders[n];
-    b ? run(b, d) : log(`Encodeur ${n} : ${d > 0 ? '+' : ''}${d}, aucune action`);
-  }
-}
-
-const isPad = d => d.vendorId === FILTER.vendorId && d.productId === FILTER.productId && d.collections.some(c => c.usagePage === FILTER.usagePage);
-
-async function openPad(d) {
-  if (device) return;
-  try {
-    if (!d.opened) await d.open();
-    device = d; lastMask = 0;
-    d.oninputreport = onReport;
-    $('status').textContent = 'Pad connecté'; $('status').className = 'grow on';
-    $('connect').hidden = true; say('');
-    log('Pad connecté'); render(); sendPage(); sendTime(); readKeymap();
-  } catch (e) { say('Impossible d\'ouvrir le pad : ' + e.message + '. Débranchez-le puis rebranchez-le.'); }
-}
-
-$('connect').onclick = async () => {
-  try {
-    const d = (await navigator.hid.requestDevice({ filters: [FILTER] })).find(isPad);
-    if (d) await openPad(d);
-  } catch (e) { say('Connexion impossible : ' + e.message); }
-};
-
-async function initHid() {
-  if (!navigator.hid) { $('connect').disabled = true; return say('Ce navigateur ne propose pas WebHID. Utilisez Chrome ou Edge, sur une adresse https:// ou localhost.'); }
-  navigator.hid.addEventListener('connect', e => { if (isPad(e.device)) openPad(e.device); });
-  navigator.hid.addEventListener('disconnect', e => {
-    if (e.device !== device) return;
-    device = null; pending.clear(); keymapReady = false; render();
-    document.querySelectorAll('.hit').forEach(x => x.classList.remove('hit'));
-    $('status').textContent = 'Pad débranché, reconnexion automatique'; $('status').className = 'grow';
-    $('connect').hidden = false; log('Pad débranché');
-  });
-  const known = (await navigator.hid.getDevices()).find(isPad);
-  if (known) await openPad(known);
-}
-// Deux onglets ouverts exécuteraient chaque action deux fois : un seul prend le pad.
-if (navigator.locks) navigator.locks.request('macropad-hid', { ifAvailable: true }, l => {
-  if (!l) { $('connect').disabled = true; say('MacroPad est déjà ouvert dans un autre onglet. Fermez-le puis rechargez cette page.'); return; }
-  initHid(); return new Promise(() => {});
-}); else initHid();
-
-/* ---------- Affichage ---------- */
-function describe(b, types) {
-  if (!b?.type) return ['', false];
-  const t = types[b.type];
-  if (!t) return [`${b.type} (Windows)`, true];
-  return [t.label + (b.target ? ' · ' + b.target.replace(/^https?:\/\//, '') : ''), false];
-}
-function padButton(title, text, off, attr, value, click) {
-  const el = document.createElement('button'); el.className = 'pad' + (off ? ' off' : '');
-  el.dataset[attr] = value;
-  const b = document.createElement('b'), s = document.createElement('span'); b.textContent = title; s.textContent = text || '—';
-  el.append(b, s); el.onclick = click; return el;
-}
-function bitButton(bit, title) {
-  if (bit === cfg.pageSwitchBit) {
-    const el = padButton(title, 'Page suivante', false, 'bit', bit, () => run({ type: 'switch-page' }));
-    el.classList.add('page'); return el;
-  }
-  const [t, off] = describe(page().bindings[bit], BUTTON_TYPES);
-  return padButton(title, t, off, 'bit', bit, () => edit('bindings', bit, title.length < 3 ? 'Touche ' + title : title));
-}
-function render() {
-  const ten = hasScreen();
-  document.body.classList.toggle('numpad', !ten);
-  $('profile').value = cfg.profile;
-  if (!ten) return renderKeypad();
-  $('pages').replaceChildren(...cfg.pages.map((p, i) => {
-    const b = document.createElement('button'); b.textContent = p.name; b.setAttribute('aria-current', i === cur); b.onclick = () => goPage(i); return b;
-  }));
-  $('delPage').disabled = cfg.pages.length < 2;
-  if (document.activeElement !== $('name') || $('name').dataset.page !== String(cur)) $('name').value = page().name;
-  $('name').dataset.page = cur;
-  $('keys').style.setProperty('--cols', 3);
-  $('keys').replaceChildren(...Array.from({ length: 10 }, (_, i) => bitButton(i, String(i + 1))));
-  $('encs').replaceChildren(...[1, 2].flatMap(n => {
-    const [t, off] = describe(page().encoders[n], ENCODER_TYPES);
-    return [padButton(`↻ ${n}`, t, off, 'enc', n, () => edit('encoders', n, `Encodeur ${n}, rotation`)), bitButton(9 + n, `Clic encodeur ${n}`)];
-  }));
-  drawOled();
-}
-
-/* ---------- Pad 12 touches : touches enregistrées dans le pad ---------- */
+/* ---------- Touches ---------- */
 // Codes HID : ils désignent une position physique, pas un caractère. Une lettre dépend donc
 // de la disposition du clavier (AZERTY, QWERTY) ; le pavé numérique, non.
 const KB = 1, MEDIA = 2;
@@ -425,7 +139,7 @@ const GROUPS = [
   ['Fonctions', KB, [...Array(12).keys()].map(i => 58 + i).concat([...Array(12).keys()].map(i => 104 + i))],
 ];
 let layout = null; // caractères réels du clavier, si Chrome les donne
-navigator.keyboard?.getLayoutMap?.().then(m => { layout = m; if (!hasScreen()) render(); }).catch(() => {});
+navigator.keyboard?.getLayoutMap?.().then(m => { layout = m; render(); }).catch(() => {});
 function keyName(type, code) {
   if (type === MEDIA) return MEDIA_NAMES[code] || 'Média 0x' + code.toString(16);
   if (NAMES[code]) return NAMES[code];
@@ -434,63 +148,120 @@ function keyName(type, code) {
 }
 const MODS = [[1, 'Ctrl'], [2, 'Maj'], [4, 'Alt'], [8, 'Rech.']];
 const keyLabel = k => k.type ? [...MODS.filter(([b]) => k.type === KB && k.mods & b).map(m => m[1]), keyName(k.type, k.code)].filter(Boolean).join(' + ') : '';
-
 const emptyKey = () => ({ type: 0, mods: 0, code: 0 });
-let keymap = Array.from({ length: 12 }, emptyKey), keymapReady = false, keymapWaiter = null;
+const emptyMap = () => Array.from({ length: KEYS }, emptyKey);
 const encode = keys => keys.flatMap(k => [k.type, k.mods, k.code & 255, k.code >> 8]);
+const same = (a, b) => encode(a).join() === encode(b).join();
 
-function onKeymap(d) {
-  keymap = Array.from({ length: 12 }, (_, i) => ({ type: d.getUint8(6 + i * 4), mods: d.getUint8(7 + i * 4), code: d.getUint16(8 + i * 4, true) }));
-  keymapReady = true;
-  if (hasScreen()) { cfg.profile = 'TwelveKeyNoScreen'; save(); } // seul le firmware 12 touches répond
-  render(); keymapWaiter?.(true);
+let stored = null;       // touches lues dans le pad, null tant qu'il n'a pas répondu
+let draft = emptyMap();  // touches affichées, envoyées au pad par « Enregistrer »
+let edited = false;      // modifié à l'écran depuis la dernière lecture ou le dernier enregistrement
+let saving = false;
+
+function setDraft(keys) { draft = keys; edited = stored ? !same(keys, stored) : true; render(); }
+
+/* ---------- Connexion ---------- */
+let device = null, waiter = null, lastMask = 0;
+const AUTO = 'macropad-auto'; // « Déconnecter » reste valable après un rechargement de la page
+const autoConnect = () => { try { return localStorage.getItem(AUTO) !== '0'; } catch { return true; } };
+const setAuto = on => { try { localStorage.setItem(AUTO, on ? '1' : '0'); } catch {} };
+const isPad = d => d.vendorId === FILTER.vendorId && d.productId === FILTER.productId && d.collections.some(c => c.usagePage === FILTER.usagePage);
+
+function onReport({ data }) {
+  if (data.byteLength < 4) return;
+  if (data.byteLength >= 6 + KEYS * 4 && data.getUint8(4) === REPLY_KEYMAP && data.getUint8(5) === KEYS)
+    waiter?.(Array.from({ length: KEYS }, (_, i) => ({ type: data.getUint8(6 + i * 4), mods: data.getUint8(7 + i * 4), code: data.getUint16(8 + i * 4, true) })));
+  // Le pad tape lui-même : ici on ne fait qu'éclairer la touche enfoncée.
+  lastMask = data.getUint16(0, true);
+  showPressed();
 }
-function ask(cmd, bytes) {
-  return new Promise(ok => {
-    const t = setTimeout(() => { keymapWaiter = null; ok(false); }, 1500);
-    keymapWaiter = v => { clearTimeout(t); keymapWaiter = null; ok(v); };
-    send(cmd, bytes);
+function showPressed() { document.querySelectorAll('[data-bit]').forEach(el => el.classList.toggle('hit', !!(lastMask >> el.dataset.bit & 1))); }
+
+// Envoie une commande et attend les touches renvoyées par le pad (null sans réponse).
+function ask(cmd, bytes = []) {
+  return new Promise(resolve => {
+    const done = v => { clearTimeout(timer); waiter = null; resolve(v); };
+    const timer = setTimeout(() => done(null), 1500);
+    waiter = done;
+    const report = new Uint8Array(64); report[0] = cmd; report.set(bytes, 1);
+    device.sendReport(0, report).catch(e => { log('Écriture vers le pad échouée : ' + e.message); done(null); });
   });
 }
-async function readKeymap() {
-  if (!await ask(CMD_GET_KEYMAP, []) && device && !hasScreen()) say('Ce pad ne répond pas à la lecture des touches. Installez le nouveau firmware 12 touches, puis reconnectez-le.');
+
+async function openPad(d) {
+  if (device) return;
+  device = d;
+  try { if (!d.opened) await d.open(); }
+  catch (e) { device = null; return say('Impossible d\'ouvrir le pad : ' + e.message + '. Débranchez-le puis rebranchez-le.'); }
+  lastMask = 0; d.oninputreport = onReport;
+  say(''); log('Pad connecté'); render();
+  const keys = await ask(CMD_GET_KEYMAP);
+  if (device !== d) return;
+  if (!keys) return say('Ce pad ne répond pas à la lecture des touches. Installez le nouveau firmware 12 touches, puis reconnectez-le. Le pad 10 touches avec écran se configure dans l\'app Windows.');
+  stored = keys;
+  // Des modifications faites hors connexion restent à l'écran, à enregistrer.
+  if (edited && !same(draft, stored)) say('Vos modifications ne sont pas encore dans le pad. Cliquez sur « Enregistrer » pour remplacer ses touches actuelles.');
+  else { draft = keys.map(k => ({ ...k })); edited = false; }
+  render();
 }
-async function writeKeymap(keys) {
-  const wanted = encode(keys).join();
-  const ok = await ask(CMD_SET_KEYMAP, [12, ...encode(keys)]);
-  if (ok && encode(keymap).join() === wanted) { say(''); log('Touches enregistrées dans le pad'); return true; }
-  say('Le pad n\'a pas confirmé l\'enregistrement. Réessayez, ou débranchez-le puis rebranchez-le.'); return false;
+function closed(text) {
+  device = null; stored = null; lastMask = 0; waiter?.(null);
+  say(''); log(text); render();
 }
 
-// Position à l'écran -> numéro de touche, selon la rotation du pad (grille d'origine : 4 x 3).
-const rotation = () => [0, 90, 180, 270].includes(cfg.keypadRotation) ? cfg.keypadRotation : 90;
-const columns = () => rotation() % 180 ? 3 : 4;
-function order() {
-  const rot = rotation(), cols = columns();
-  return Array.from({ length: 12 }, (_, i) => {
-    const y = Math.floor(i / cols), x = i % cols;
-    const [row, col] = { 0: [y, x], 90: [2 - x, y], 180: [2 - y, 3 - x], 270: [x, 3 - y] }[rot];
-    return row * 4 + col;
-  });
-}
-function renderKeypad() {
-  $('keys').style.setProperty('--cols', columns());
-  $('keys').replaceChildren(...order().map(bit => {
-    const el = padButton(keyLabel(keymap[bit]) || '—', 'Touche ' + (bit + 1), false, 'bit', bit, () => editKey(bit));
-    el.disabled = !keymapReady; return el;
-  }));
-  $('preset').disabled = $('clearKeys').disabled = !keymapReady;
-}
-const isUsed = () => keymap.some(k => k.type);
-$('preset').onclick = () => {
-  if (isUsed() && !confirm('Remplacer les 12 touches par un pavé numérique ?')) return;
-  const codes = columns() === 3 ? [95,96,97, 92,93,94, 89,90,91, 98,99,88] : [95,96,97,42, 92,93,94,98, 89,90,91,88];
-  const keys = Array(12); order().forEach((bit, i) => keys[bit] = { type: KB, mods: 0, code: codes[i] });
-  writeKeymap(keys);
+$('connect').onclick = async () => {
+  try {
+    const d = (await navigator.hid.getDevices()).find(isPad) || (await navigator.hid.requestDevice({ filters: [FILTER] })).find(isPad);
+    if (d) { setAuto(true); await openPad(d); }
+  } catch (e) { say('Connexion impossible : ' + e.message); }
 };
-$('rotate').onclick = () => { cfg.keypadRotation = (rotation() + 90) % 360; save(); render(); };
-$('clearKeys').onclick = () => { if (confirm('Effacer les 12 touches du pad ?')) writeKeymap(keymap.map(emptyKey)); };
+$('disconnect').onclick = async () => {
+  const d = device; if (!d) return;
+  setAuto(false); d.oninputreport = null; closed('Pad déconnecté');
+  try { await d.close(); } catch (e) { log('Fermeture : ' + e.message); }
+};
 
+async function initHid() {
+  if (!navigator.hid) { $('connect').disabled = true; return say('Ce navigateur ne propose pas WebHID. Utilisez Chrome ou Edge, sur une adresse https:// ou localhost.'); }
+  navigator.hid.addEventListener('connect', e => { if (isPad(e.device) && autoConnect()) openPad(e.device); });
+  navigator.hid.addEventListener('disconnect', e => { if (e.device === device) closed('Pad débranché'); });
+  const known = (await navigator.hid.getDevices()).find(isPad);
+  if (known && autoConnect()) await openPad(known);
+}
+
+/* ---------- Affichage : grille fixe, touches 1 à 12 ---------- */
+function render() {
+  $('status').textContent = device ? 'Pad connecté' : 'Pad non connecté';
+  $('status').classList.toggle('on', !!device);
+  $('connect').hidden = !!device; $('disconnect').hidden = !device; $('disconnect').disabled = saving;
+  $('keys').replaceChildren(...draft.map((k, bit) => {
+    const el = document.createElement('button'), b = document.createElement('b'), s = document.createElement('span');
+    el.className = 'pad'; el.dataset.bit = bit; el.disabled = saving; el.onclick = () => editKey(bit);
+    if (stored && !same([k], [stored[bit]])) el.classList.add('changed');
+    b.textContent = keyLabel(k) || '—'; s.textContent = 'Touche ' + (bit + 1);
+    el.append(b, s); return el;
+  }));
+  showPressed();
+  $('save').disabled = !stored || !edited || saving;
+  $('clearKeys').disabled = saving || !draft.some(k => k.type);
+  $('import').disabled = saving;
+  $('state').classList.toggle('dirty', edited);
+  $('state').textContent = saving ? 'Enregistrement…' : edited ? (stored ? 'Modifications non enregistrées' : 'Modifications non enregistrées : connectez le pad') : stored ? 'À jour dans le pad' : 'Connectez le pad pour lire ses touches';
+}
+
+$('save').onclick = async () => {
+  saving = true; render();
+  const wanted = draft, got = await ask(CMD_SET_KEYMAP, [KEYS, ...encode(wanted)]);
+  saving = false;
+  if (got && device) stored = got;
+  if (got && same(got, wanted)) { edited = false; say(''); log('Configuration enregistrée dans le pad'); }
+  else say('Le pad n\'a pas confirmé l\'enregistrement. Réessayez, ou débranchez-le puis rebranchez-le.');
+  render();
+};
+$('clearKeys').onclick = () => { if (confirm('Effacer les 12 touches affichées ? Le pad ne change qu\'après « Enregistrer ».')) setDraft(emptyMap()); };
+addEventListener('beforeunload', e => { if (edited) e.preventDefault(); });
+
+/* ---------- Édition d'une touche ---------- */
 let kBit = 0, capturing = false;
 const modBoxes = [...document.querySelectorAll('[data-mod]')];
 function selectKey(type, code) {
@@ -501,7 +272,7 @@ function selectKey(type, code) {
 function mediaMods() { const off = !$('kKey').value.startsWith(KB + ':'); modBoxes.forEach(b => { b.disabled = off; if (off) b.checked = false; }); }
 function setCapture(on) { capturing = on; $('capture').textContent = on ? 'Appuyez sur une touche…' : 'Choisir en appuyant sur le clavier'; }
 function editKey(bit) {
-  kBit = bit; const k = keymap[bit];
+  kBit = bit; const k = draft[bit];
   $('kTitle').textContent = 'Touche ' + (bit + 1);
   $('kKey').replaceChildren(option('0:0', 'Aucune'), ...GROUPS.map(([label, type, codes]) => {
     const g = document.createElement('optgroup'); g.label = label;
@@ -528,80 +299,33 @@ $('kform').onsubmit = e => {
   e.preventDefault();
   const [type, code] = $('kKey').value.split(':').map(Number);
   const mods = modBoxes.reduce((m, b) => m | (b.checked ? +b.dataset.mod : 0), 0);
-  const keys = keymap.map(k => ({ ...k })); keys[kBit] = { type, mods, code };
-  $('kdlg').close(); writeKeymap(keys);
+  $('kdlg').close();
+  setDraft(draft.map((k, i) => i === kBit ? { type, mods, code } : k));
 };
 
-/* ---------- Édition ---------- */
-let editing = null;
-const option = (v, t) => new Option(t, v);
-function edit(kind, key, title) {
-  const types = kind === 'encoders' ? ENCODER_TYPES : BUTTON_TYPES, b = page()[kind][key] || {};
-  editing = { kind, key, types, page: page() };
-  $('dlgTitle').textContent = title;
-  $('type').replaceChildren(option('', 'Aucune'), ...Object.entries(types).map(([k, t]) => option(k, t.label)));
-  if (b.type && !types[b.type]) $('type').append(option(b.type, `${b.type} (app Windows seulement)`));
-  $('type').value = b.type || '';
-  $('target').value = b.target || ''; $('body').value = b.body || '';
-  $('method').value = (b.method || 'GET').toUpperCase(); $('notif').checked = b.padNotifications !== false;
-  $('pageSel').replaceChildren(option('', 'Page suivante'), ...cfg.pages.map(p => option(p.name, p.name)));
-  $('pageSel').value = b.target || ''; if ($('pageSel').selectedIndex < 0) $('pageSel').value = '';
-  fields(); $('dlg').showModal();
-}
-function fields() {
-  const v = $('type').value, t = editing.types[v];
-  $('fTarget').hidden = !t?.target; $('target').required = !!t?.target; $('targetLabel').textContent = t?.target || '';
-  $('fPage').hidden = !t?.page; $('fMethod').hidden = $('fBody').hidden = !t?.http;
-  $('fNotif').hidden = !t || t.http || !hasScreen(); $('test').hidden = !t;
-  $('hint').textContent = !v ? '' : t ? t.hint || '' : 'Cette action est conservée pour l\'export, mais un navigateur ne peut pas l\'exécuter.';
-  $('hint').hidden = !$('hint').textContent;
-}
-function formBinding() {
-  const { kind, key, types } = editing, old = editing.page[kind][key] || {}, type = $('type').value, t = types[type];
-  if (!type) return null;
-  if (!t) return old;
-  const b = { ...(old.type === type ? old : {}), type, target: t.page ? $('pageSel').value : t.target ? $('target').value.trim() : '', padNotifications: $('notif').checked };
-  if (t.http) { b.method = $('method').value; if ($('body').value.trim() && b.method !== 'GET') b.body = $('body').value; else delete b.body; }
-  return b;
-}
-$('type').onchange = fields;
-$('cancel').onclick = () => $('dlg').close();
-$('test').onclick = () => { if ($('form').reportValidity()) run(formBinding(), 1); };
-$('form').onsubmit = e => {
-  e.preventDefault();
-  const b = formBinding(), set = editing.page[editing.kind];
-  if (b) set[editing.key] = b; else delete set[editing.key];
-  save(); render(); $('dlg').close();
-};
-
-/* ---------- Pages et fichier ---------- */
-const uniqueName = base => { let n = base, i = 2; while (cfg.pages.some(p => p.name.toLowerCase() === n.toLowerCase())) n = `${base} ${i++}`; return n; };
-$('addPage').onclick = () => { cfg.pages.push({ name: uniqueName('Nouvelle page'), appMatchers: [], bindings: {}, encoders: {} }); save(); goPage(cfg.pages.length - 1); $('name').select(); };
-$('delPage').onclick = () => { if (!confirm(`Supprimer la page « ${page().name} » et ses actions ?`)) return; cfg.pages.splice(cur, 1); save(); goPage(Math.max(0, cur - 1)); };
-$('name').onchange = () => {
-  const old = page().name, wanted = $('name').value.trim() || old;
-  page().name = ''; const n = uniqueName(wanted); page().name = n;
-  for (const p of cfg.pages) for (const b of Object.values(p.bindings)) if (b.type === 'switch-page' && b.target === old) b.target = n;
-  $('name').value = n; save(); render(); sendPage();
-};
-$('profile').onchange = e => { cfg.profile = e.target.value; if (hasScreen()) cfg.pageSwitchBit = 9; save(); render(); sendPage(); sendTime(); if (device) readKeymap(); };
+/* ---------- Fichier ---------- */
+const validKey = k => k && [0, 1, 2].includes(k.type) && Number.isInteger(k.mods) && k.mods >= 0 && k.mods < 16 && Number.isInteger(k.code) && k.code >= 0 && k.code < 65536;
 $('import').onclick = () => $('file').click();
 $('file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
-    const c = normalize(JSON.parse((await f.text()).replace(/^\uFEFF/, '')));
-    const keys = Array.isArray(c.keypadKeys) && c.keypadKeys.length === 12 && c.keypadKeys.every(k => k && [0, 1, 2].includes(k.type) && k.mods >= 0 && k.mods < 16 && k.code >= 0 && k.code < 65536) ? c.keypadKeys : null;
-    delete c.keypadKeys;
-    if (keys && !keymapReady) return say('Connectez d\'abord le pad : ce fichier contient des touches à y enregistrer.');
-    if (!confirm(`Remplacer la configuration actuelle par « ${f.name} » (${c.pages.length} page(s)) ?`)) return;
-    cfg = c; save(); goPage(0); log('Configuration importée'); if (keys) await writeKeymap(keys);
-  } catch (err) { say('Import impossible : ' + err.message); }
+    const keys = JSON.parse((await f.text()).replace(/^\uFEFF/, ''))?.keypadKeys;
+    if (!Array.isArray(keys) || keys.length !== KEYS || !keys.every(validKey)) throw new Error('ce fichier ne contient pas de configuration 12 touches exportée depuis cette page');
+    setDraft(keys.map(({ type, mods, code }) => ({ type, mods, code })));
+    say(''); log('Configuration importée, à enregistrer dans le pad');
+  } catch (err) { say('Import impossible : ' + err.message + '.'); }
 };
 $('export').onclick = () => {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(keymapReady ? { ...cfg, keypadKeys: keymap } : cfg, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ keypadKeys: draft }, null, 2)], { type: 'application/json' }));
   a.download = 'config.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
+
 render();
+// Un seul onglet à la fois peut programmer le pad.
+if (navigator.locks) navigator.locks.request('macropad-hid', { ifAvailable: true }, l => {
+  if (!l) { $('connect').disabled = true; say('MacroPad est déjà ouvert dans un autre onglet. Fermez-le puis rechargez cette page.'); return; }
+  initHid(); return new Promise(() => {});
+}); else initHid();
 </script>
 </body>
 </html>
