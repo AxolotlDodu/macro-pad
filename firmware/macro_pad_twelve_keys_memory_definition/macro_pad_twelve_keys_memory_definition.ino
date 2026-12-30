@@ -81,6 +81,22 @@ static_assert(6 + sizeof(keymap) <= 64, "La reponse doit tenir dans un rapport")
 uint8_t rawhidBuffer[64];
 uint8_t lastReport[4] = {0, 0, 0, 0};
 uint16_t lastMask = 0;
+bool rawPending = false; // un rapport brut attend d'être envoyé
+
+// Donne accès au numéro d'endpoint de RawHID, protégé dans la bibliothèque.
+struct RawHIDAccess : RawHID_ {
+  static uint8_t endpoint(){ return RawHID.*(&RawHIDAccess::pluggedEndpoint); }
+};
+
+// Quand aucune app ne lit le pad, le tampon USB reste plein et RawHID.write() bloque
+// jusqu'à 250 ms à chaque appui. On n'écrit donc que s'il y a de la place.
+void sendPendingRaw(){
+  if(!rawPending || USB_SendSpace(RawHIDAccess::endpoint()) < 64) return;
+  uint8_t fullReport[64] = {0};
+  memcpy(fullReport, lastReport, sizeof(lastReport));
+  RawHID.write(fullReport, sizeof(fullReport));
+  rawPending = false;
+}
 
 void loadKeymap(){
   if(EEPROM.read(EEPROM_ADDR_MAGIC) == EEPROM_MAGIC){
@@ -162,13 +178,12 @@ void loop() {
     applyKeys(buttonMask);
     lastMask = buttonMask;
 
-    // Rapport brut, toujours envoyé pour l'app Windows et la web-app.
+    // Rapport brut pour l'app Windows et la web-app.
     lastReport[0] = (uint8_t)(buttonMask & 0xFF);
     lastReport[1] = (uint8_t)((buttonMask >> 8) & 0x0F);
-    uint8_t fullReport[64] = {0};
-    memcpy(fullReport, lastReport, sizeof(lastReport));
-    RawHID.write(fullReport, sizeof(fullReport));
+    rawPending = true;
   }
+  sendPendingRaw();
 
   if(RawHID.available()){
     uint8_t buffer[64];
